@@ -23,3 +23,19 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/512-pet-radar-api:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect SSH & Deploy
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.KEY }}
+          script: |
+            sudo docker pull ${{ secrets.DOCKER_USERNAME }}/512-pet-radar-api:latest
+            cd /containers/petradarapi
+            sudo docker compose up -d --force-recreate migrations pet-radar-api
+            sudo docker image prune -f
